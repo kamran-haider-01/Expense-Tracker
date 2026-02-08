@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import {
   Table,
   TableBody,
@@ -11,12 +11,61 @@ import {
 } from "@/components/ui/table"
 import { useSelector } from "react-redux"
 import { Checkbox } from './ui/checkbox';
+import { Edit2, Pencil, Trash } from 'lucide-react';
+import { Button } from './ui/button';
+import UpdateExpense from './UpdateExpense';
+import axios from 'axios';
+import { toast } from "sonner"
 
 const ExpenseTable = () => {
 
   const { expenses } = useSelector(store => store.expense);
-  const handleCheckboxChange=()=>{
+  const [localExpense, setLocalExpenses] = useState([]);
+  const [checkedItems, setCheckedItems] = useState({});
 
+  useEffect(() => {
+    setLocalExpenses(expenses);
+  }, [expenses]);
+
+  const totalAmount = localExpense.reduce((acc, expense) => {
+    if (!checkedItems[expense._id]) {
+      return acc + expense.amount;
+    }
+    return acc;
+  }, 0)
+
+  const handleCheckboxChange = async (expenseId) => {
+    const newStatus = !checkedItems[expenseId];
+    try {
+      const res = await axios.put(`http://localhost:8000/api/v1/expense/${expenseId}/done`, { done: newStatus }, {
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        withCredentials: true
+      });
+      if (res.data.success) {
+        toast.success(res.data.message);
+        setCheckedItems((prevData) => ({
+          ...prevData,
+          [expenseId]: newStatus
+        }))
+        setLocalExpenses(localExpense.map(exp => expenseId == exp._id ? { ...exp, done: newStatus } : exp))
+      }
+    } catch (error) {
+      console.log(error);
+    }
+  }
+  const deleteExpenseHandler = async (expenseId) => {
+    try {
+      const res = await axios.delete(`http://localhost:8000/api/v1/expense/remove/${expenseId}`);
+      if (res.data.success) {
+        toast.success(res.data.message);
+        const filteredExpense = localExpense.filter(expense => expense._id !== expenseId)
+        setLocalExpenses(filteredExpense)
+      }
+    } catch (error) {
+      console.log(error);
+    }
   }
 
   return (
@@ -24,7 +73,7 @@ const ExpenseTable = () => {
       <TableCaption>A list of your recent expenses.</TableCaption>
       <TableHeader>
         <TableRow>
-          <TableHead className="w-[100px]">Status</TableHead>
+          <TableHead className="w-25">Status</TableHead>
           <TableHead>Description</TableHead>
           <TableHead>Amount</TableHead>
           <TableHead>Category</TableHead>
@@ -33,23 +82,30 @@ const ExpenseTable = () => {
         </TableRow>
       </TableHeader>
       <TableBody>
-        {expenses.map((expense) => (
-          <TableRow key={expense._id}>
-            <TableCell className="font-medium">
-              <Checkbox checked={expense.done} onCheckedChange={()=>handleCheckboxChange(expense._id)} />
-            </TableCell>
-            <TableCell>{expense.description}</TableCell>
-            <TableCell>{expense.amount}</TableCell>
-            <TableCell>{expense.category}</TableCell>
-            <TableCell>{expense.createdAt?.split("T")[0]}</TableCell>
-            {/* <TableCell className="text-right">{}</TableCell> */}
-          </TableRow>
-        ))}
+        {localExpense.length == 0 ? <span className='flex items-center'> Add your first Expense here </span> :
+          localExpense.map((expense) => (
+            <TableRow key={expense._id}>
+              <TableCell className="font-medium">
+                <Checkbox checked={expense.done} onCheckedChange={() => handleCheckboxChange(expense._id)} />
+              </TableCell>
+              <TableCell>{expense.description}</TableCell>
+              <TableCell>{expense.amount}</TableCell>
+              <TableCell>{expense.category}</TableCell>
+              <TableCell>{expense.createdAt?.split("T")[0]}</TableCell>
+              <TableCell className="text-right">
+                <div className=' flex items-center justify-end gap-2'>
+                  <Button onClick={() => deleteExpenseHandler(expense._id)} size="icon" className="rounded-full text-red-600 border border-red-600 hover:border-transparent" variant="outline"> <Trash className='h-4 w-4' /> </Button>
+                  {/* <Button size="icon" className="rounded-full border border-black hover:border-transparent" variant="outline"> <Edit2 className='h-4 w-4' /> </Button> */}
+                  <UpdateExpense />
+                </div>
+              </TableCell>
+            </TableRow>
+          ))}
       </TableBody>
       <TableFooter>
         <TableRow>
-          <TableCell colSpan={3}>Total</TableCell>
-          <TableCell className="text-right">$2,500.00</TableCell>
+          <TableCell colSpan={5} className="font-bold text-xl" >Total</TableCell>
+          <TableCell className="text-right font-bold text-xl">${totalAmount}</TableCell>
         </TableRow>
       </TableFooter>
     </Table>

@@ -15,6 +15,9 @@ import {
 import axios from 'axios'
 import { toast } from 'sonner'
 import { Loader2 } from 'lucide-react'
+import { useDispatch, useSelector } from 'react-redux'
+import { setExpenses } from '../redux/expenseSlice'
+
 const CreateExpense = () => {
     const [expenseData, setExpenseData] = useState({
         description: "",
@@ -23,6 +26,8 @@ const CreateExpense = () => {
     });
     const [loading, setLoading] = useState(false);
     const [isOpen, setIsOpen] = useState(false);
+    const dispatch= useDispatch();
+    const {expenses}= useSelector(store=> store.expense);
 
     const changeEventHandler = (e) => {
         const { name, value } = e.target;
@@ -44,6 +49,7 @@ const CreateExpense = () => {
                 withCredentials: true
             })
             if (res.data.success) {
+                dispatch(setExpenses([...expenses, res.data.expense]))
                 toast.success(res.data.message);
                 setIsOpen(false)
             }
@@ -92,11 +98,11 @@ const CreateExpense = () => {
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectGroup>
-                                    <SelectItem value="rent">Rent</SelectItem>
-                                    <SelectItem value="clothing">Clothing</SelectItem>
-                                    <SelectItem value="shopping">Shopping</SelectItem>
-                                    <SelectItem value="food">Food</SelectItem>
-                                    <SelectItem value="others">Others</SelectItem>
+                                    <SelectItem value="Rent">Rent</SelectItem>
+                                    <SelectItem value="Clothing">Clothing</SelectItem>
+                                    <SelectItem value="Shopping">Shopping</SelectItem>
+                                    <SelectItem value="Food">Food</SelectItem>
+                                    <SelectItem value="Others">Others</SelectItem>
                                 </SelectGroup>
                             </SelectContent>
                         </Select>

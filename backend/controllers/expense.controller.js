@@ -27,7 +27,7 @@ export const getAllExpense = async (req, res) =>{
     try {
         const userId =req.id;
         let category=req.query.category || "";
-        const done=req.query.category || "";
+        const done=req.query.done || "";
 
         const query = {
             userId //filter by userId

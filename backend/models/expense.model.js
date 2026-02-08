@@ -21,6 +21,6 @@ const expenseSchema= new mongoose.Schema({
         type:mongoose.Schema.Types.ObjectId,
         ref:'User'
     },
-})
+}, {timestamps:true})
 
 export const Expense= mongoose.model("expense", expenseSchema)

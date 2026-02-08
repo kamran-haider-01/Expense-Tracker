@@ -8,13 +8,14 @@ import axios from 'axios';
 import { toast } from 'sonner';
 
 const NavBar = () => {
-    const user = false;
+    const user = true;
     const navigate=useNavigate();
     const logoutHandler= async()=>{
         try {
             const res= await axios.get("http://localhost:8000/api/v1/user/logout");
             if(res.data.success){
                 navigate("/login");
+                console.log(res);
                 toast.success(res.data.message);
             }
         } catch (error) {
