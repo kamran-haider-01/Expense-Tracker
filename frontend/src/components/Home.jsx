@@ -21,7 +21,7 @@ const Home = () => {
       <NavBar />
       <div className='max-w-6xl mx-auto mt-6'>
         <div className='flex items-center justify-between mb-5'>
-          <h1>Expense</h1>
+          <h1>HisaabKitaab</h1>
           <CreateExpense />
         </div>
         <div className='flex items-center gap-2 my-5'>
