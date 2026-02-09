@@ -31,11 +31,11 @@ const CreateExpense = () => {
 
     const changeEventHandler = (e) => {
         const { name, value } = e.target;
-        setExpenseData({ ...expenseData, [name]: value });
+        setExpenseData((prevData)=> ({ ...prevData, [name]: value }));
     }
 
     const changeCategoryHandler = (value) => {
-        setExpenseData({ ...expenseData, category: value })
+        setExpenseData((prevData)=> ({ ...prevData, category: value }));
     }
 
     const submitHandler = async (e) => {
@@ -112,7 +112,8 @@ const CreateExpense = () => {
                             loading ? <Button className="w-full my-4">
                                 <Loader2 className='mr-2 h-4 animate-spin'/>
                                 Please wait
-                            </Button> : <>
+                            </Button> : 
+                            <>
                                 <DialogClose asChild>
                                     <Button variant='outline'>Cancel</Button>
                                 </DialogClose>

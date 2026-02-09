@@ -6,16 +6,16 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Button } from './ui/button';
 import axios from 'axios';
 import { toast } from 'sonner';
+import { useSelector } from 'react-redux';
 
 const NavBar = () => {
-    const user = true;
+    const {user}= useSelector(store => store.auth);
     const navigate=useNavigate();
     const logoutHandler= async()=>{
         try {
             const res= await axios.get("http://localhost:8000/api/v1/user/logout");
             if(res.data.success){
                 navigate("/login");
-                console.log(res);
                 toast.success(res.data.message);
             }
         } catch (error) {

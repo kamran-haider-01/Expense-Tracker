@@ -5,7 +5,8 @@ const expenseSlice= createSlice({
     initialState:{
         category:"All",
         markasdone:null,
-        expenses:[]
+        expenses:[],
+        selectedExpense:null
     },
     reducers:{
         setCategory: (state,action) => {
@@ -16,10 +17,13 @@ const expenseSlice= createSlice({
         },
         setExpenses: (state, action) => {
             state.expenses= action.payload;
+        },
+        setSelectedExpense: (state, action) => {
+            state.selectedExpense= action.payload;
         }
     }
 })
 
-export const {setCategory, setMarkAsDone, setExpenses} = expenseSlice.actions;
+export const {setCategory, setMarkAsDone, setExpenses, setSelectedExpense} = expenseSlice.actions;
 
 export default expenseSlice.reducer;

@@ -33,7 +33,7 @@ const Signup = () => {
             if (res.data.success) {
                 toast.success(res.data.message);
             }
-            navigate("/");
+            navigate("/login");
         } catch (error) {
             toast.error(error.response.data.message);
         }

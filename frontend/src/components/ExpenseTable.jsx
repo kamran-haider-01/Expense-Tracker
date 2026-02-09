@@ -23,8 +23,14 @@ const ExpenseTable = () => {
   const [localExpense, setLocalExpenses] = useState([]);
   const [checkedItems, setCheckedItems] = useState({});
 
+  const initialChecked = {};
+  for (const expense of expenses) {
+    initialChecked[expense._id] = expense.done;
+  }
+
   useEffect(() => {
     setLocalExpenses(expenses);
+    setCheckedItems(initialChecked);
   }, [expenses]);
 
   const totalAmount = localExpense.reduce((acc, expense) => {
@@ -88,15 +94,15 @@ const ExpenseTable = () => {
               <TableCell className="font-medium">
                 <Checkbox checked={expense.done} onCheckedChange={() => handleCheckboxChange(expense._id)} />
               </TableCell>
-              <TableCell>{expense.description}</TableCell>
-              <TableCell>{expense.amount}</TableCell>
-              <TableCell>{expense.category}</TableCell>
-              <TableCell>{expense.createdAt?.split("T")[0]}</TableCell>
+              <TableCell className={`${expense.done ? "line-through": ""} whitespace-normal`} >{expense.description}</TableCell>
+              <TableCell className={`${expense.done ? "line-through": ""}`} >{expense.amount}</TableCell>
+              <TableCell className={`${expense.done ? "line-through": ""}`} >{expense.category}</TableCell>
+              <TableCell className={`${expense.done ? "line-through": ""}`} >{expense.createdAt?.split("T")[0]}</TableCell>
               <TableCell className="text-right">
                 <div className=' flex items-center justify-end gap-2'>
                   <Button onClick={() => deleteExpenseHandler(expense._id)} size="icon" className="rounded-full text-red-600 border border-red-600 hover:border-transparent" variant="outline"> <Trash className='h-4 w-4' /> </Button>
                   {/* <Button size="icon" className="rounded-full border border-black hover:border-transparent" variant="outline"> <Edit2 className='h-4 w-4' /> </Button> */}
-                  <UpdateExpense />
+                  <UpdateExpense expense={expense}/>
                 </div>
               </TableCell>
             </TableRow>
